@@ -112,7 +112,7 @@ export default async function GrievanceList({ searchParams }: { searchParams: SP
                 <li key={id} className="row-sep relative">
                   <Link
                     href={`/grievances/${id}`}
-                    className="grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-[color:var(--fill-2)] lg:grid-cols-[28px_minmax(0,1fr)_200px_170px_140px]"
+                    className="press grid grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-[color:var(--fill-2)] lg:grid-cols-[28px_minmax(0,1fr)_200px_170px_140px]"
                   >
                     <DeadlineRing ring={ring} size={26} />
                     <span className="min-w-0">

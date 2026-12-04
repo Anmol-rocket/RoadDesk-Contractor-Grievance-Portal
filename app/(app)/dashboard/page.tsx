@@ -41,7 +41,7 @@ export default async function DashboardPage() {
           );
           const cls = `relative block px-5 py-4 ${i % 2 ? "border-l-[0.5px]" : ""} ${i >= 2 ? "border-t-[0.5px] lg:border-t-0" : ""} ${i === 2 ? "lg:border-l-[0.5px]" : ""} border-[color:var(--separator-strong)]`;
           return t.href ? (
-            <Link key={t.label} href={t.href} className={`${cls} hover:bg-[color:var(--fill-2)]`}>{inner}</Link>
+            <Link key={t.label} href={t.href} className={`${cls} press hover:bg-[color:var(--fill-2)]`}>{inner}</Link>
           ) : (
             <div key={t.label} className={cls}>{inner}</div>
           );

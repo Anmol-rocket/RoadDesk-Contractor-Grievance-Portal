@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { api, ApiError } from "@/components/client";
 import { IconClip, IconLink, IconXmark } from "@/components/icons";
+import { Spinner } from "@/components/ui";
+import { startNavProgress } from "@/components/NavProgress";
 
 interface Dup { id: string; number: string; subject: string; status: string; createdAt: string; score: number }
 
@@ -61,6 +63,7 @@ export default function NewGrievanceForm({ packages, categories, variantA, dupli
     files.forEach((f) => fd.append("files", f));
     try {
       const r = await api<{ id: string; linked: boolean }>("/api/grievances", "POST", fd);
+      startNavProgress();
       window.location.href = `/grievances/${r.id}${r.linked ? "?linked=1" : "?created=1"}`;
     } catch (e) {
       if (e instanceof ApiError && e.status === 409 && Array.isArray(e.data.duplicates)) {
@@ -117,7 +120,7 @@ export default function NewGrievanceForm({ packages, categories, variantA, dupli
                   <div className="t-foot c2 num">{d.number}, {d.status.toLowerCase()}, raised {new Date(d.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}</div>
                 </div>
                 <button type="button" className="btn btn-tinted btn-sm" disabled={!!busy || !ready} onClick={() => submit({ linkToId: d.id }, d.id)}>
-                  <IconLink size={14} />{busy === d.id ? "Adding…" : "Add to this one"}
+                  {busy === d.id ? null : <IconLink size={14} />}{busy === d.id ? <Spinner size={14} /> : null}Add to this one
                 </button>
               </div>
             ))}
@@ -172,10 +175,10 @@ export default function NewGrievanceForm({ packages, categories, variantA, dupli
         <Link href="/grievances" className="btn btn-plain">Cancel</Link>
         {dups.length ? (
           <button type="button" className="btn btn-gray" disabled={!ready || !!busy} onClick={() => submit({ ignoreDuplicates: "true" }, "force")}>
-            {busy === "force" ? "Submitting…" : "Submit as new anyway"}
+            {busy === "force" ? <Spinner size={14} /> : null}Submit as new anyway
           </button>
         ) : null}
-        <button className="btn btn-primary" disabled={!ready || !!busy || dups.length > 0}>{busy === "new" ? "Submitting…" : "Submit grievance"}</button>
+        <button className="btn btn-primary" disabled={!ready || !!busy || dups.length > 0}>{busy === "new" ? <Spinner size={14} /> : null}Submit grievance</button>
       </div>
     </form>
   );

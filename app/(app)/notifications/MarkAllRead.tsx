@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "@/components/client";
+import { api, toast } from "@/components/client";
+import { Spinner } from "@/components/ui";
 
 export default function MarkAllRead() {
   const router = useRouter();
@@ -14,11 +15,12 @@ export default function MarkAllRead() {
       onClick={async () => {
         setBusy(true);
         await api("/api/notifications", "POST", { all: true });
+        toast("All marked as read");
         router.refresh();
         setBusy(false);
       }}
     >
-      Mark all as read
+      {busy ? <Spinner size={14} /> : null}Mark all as read
     </button>
   );
 }

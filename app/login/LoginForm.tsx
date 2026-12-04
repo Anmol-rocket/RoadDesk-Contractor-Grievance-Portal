@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { api } from "@/components/client";
+import { Spinner } from "@/components/ui";
 import { IconChevronDown } from "@/components/icons";
 
 export default function LoginForm({ demo }: { demo: { email: string; who: string; detail: string }[] }) {
@@ -37,7 +38,7 @@ export default function LoginForm({ demo }: { demo: { email: string; who: string
         </div>
         <p role="alert" className="t-sub mt-2.5 min-h-[18px] px-1" style={{ color: "var(--red-text)" }}>{error}</p>
         <button className="btn btn-primary btn-lg mt-2 w-full" disabled={busy || !email || !password}>
-          {busy ? "Signing in…" : "Sign in"}
+          {busy ? <><Spinner size={16} />Signing in</> : "Sign in"}
         </button>
       </form>
 

@@ -19,3 +19,8 @@ export async function api<T = Record<string, unknown>>(url: string, method = "GE
   if (!res.ok) throw new ApiError((data as { error?: string }).error ?? `Request failed (${res.status})`, res.status, data as Record<string, unknown>);
   return data as T;
 }
+
+/** Show a short confirmation (or error) pill at the bottom of the window. */
+export function toast(message: string, tone: "ok" | "error" = "ok") {
+  window.dispatchEvent(new CustomEvent(tone === "error" ? "gp-error" : "gp-toast", { detail: message }));
+}

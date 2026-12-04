@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "@/components/client";
+import { api, toast } from "@/components/client";
+import { Spinner } from "@/components/ui";
 import { IconClip, IconLock, IconStar, IconXmark } from "@/components/icons";
 import type { Role, Status } from "@/lib/types";
 
@@ -17,6 +18,19 @@ interface Mode {
   rating?: boolean;
   tone?: "note" | "danger";
 }
+
+const DONE: Record<string, string> = {
+  acknowledge: "Acknowledged",
+  start_review: "Review started",
+  request_info: "Request sent. Clock paused",
+  resolve: "Grievance resolved",
+  comment: "Message sent",
+  internal_note: "Internal note added",
+  contractor_reply: "Information sent. Clock resumed",
+  accept: "Accepted and closed",
+  dispute: "Disputed and reopened",
+  rate: "Rating saved",
+};
 
 export default function ActionPanel(p: {
   id: string;
@@ -73,6 +87,10 @@ export default function ActionPanel(p: {
   const [rating, setRating] = useState(0);
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
+  // After a successful action the page refreshes; keep the spinner on that button until it has.
+  const [refreshing, startRefresh] = useTransition();
+  const [last, setLast] = useState<string | null>(null);
+  const working = (a: string) => busy === a || (refreshing && last === a);
   const [error, setError] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
@@ -95,7 +113,9 @@ export default function ActionPanel(p: {
         setFiles([]);
         setRating(0);
       }
-      router.refresh();
+      toast(DONE[action] ?? "Saved");
+      setLast(action);
+      startRefresh(() => router.refresh());
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -103,9 +123,10 @@ export default function ActionPanel(p: {
     }
   }
 
+
   const totalSize = files.reduce((s, f) => s + f.size, 0);
   const tooBig = totalSize > 4 * 1024 * 1024;
-  const canSend = mode && !busy && !tooBig && (!mode.bodyRequired || body.trim().length > 0) && (mode.action !== "internal_note" || body.trim() || files.length) && (mode.action !== "rate" || rating > 0);
+  const canSend = mode && !busy && !refreshing && !tooBig && (!mode.bodyRequired || body.trim().length > 0) && (mode.action !== "internal_note" || body.trim() || files.length) && (mode.action !== "rate" || rating > 0);
 
   return (
     <section aria-label="Respond">
@@ -114,8 +135,8 @@ export default function ActionPanel(p: {
         {quick.length ? (
           <span className="flex gap-2">
             {quick.map((q) => (
-              <button key={q.action} type="button" className={`btn btn-sm ${q.primary ? "btn-primary" : "btn-gray"}`} disabled={!!busy} onClick={() => send(q.action, false)}>
-                {busy === q.action ? "…" : q.label}
+              <button key={q.action} type="button" className={`btn btn-sm ${q.primary ? "btn-primary" : "btn-gray"}`} disabled={!!busy || refreshing} onClick={() => send(q.action, false)}>
+                {working(q.action) ? <Spinner size={14} /> : null}{q.label}
               </button>
             ))}
           </span>
@@ -175,7 +196,7 @@ export default function ActionPanel(p: {
               ) : null}
             </div>
             <button type="button" className={`btn ${mode.tone === "danger" ? "btn-destructive-filled" : "btn-primary"}`} disabled={!canSend} onClick={() => send(mode.action, true)}>
-              {busy === mode.action ? "Sending…" : mode.submit}
+              {working(mode.action) ? <Spinner size={14} /> : null}{mode.submit}
             </button>
           </div>
         </div>

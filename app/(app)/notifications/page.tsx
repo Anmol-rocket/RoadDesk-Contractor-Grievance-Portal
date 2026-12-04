@@ -102,7 +102,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
                   return (
                     <li key={n._id.toHexString()} className="row-sep relative">
                       {n.grievanceId ? (
-                        <Link href={`/grievances/${n.grievanceId.toHexString()}`} className="flex items-start gap-3 px-4 py-3 hover:bg-[color:var(--fill-2)]">{body}</Link>
+                        <Link href={`/grievances/${n.grievanceId.toHexString()}`} className="press flex items-start gap-3 px-4 py-3 hover:bg-[color:var(--fill-2)]">{body}</Link>
                       ) : (
                         <div className="flex items-start gap-3 px-4 py-3">{body}</div>
                       )}

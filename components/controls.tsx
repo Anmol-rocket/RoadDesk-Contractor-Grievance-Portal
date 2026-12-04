@@ -3,7 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { api } from "./client";
+import { api, toast } from "./client";
+import { Spinner } from "./ui";
 
 /* ------------------------------------------------------------------ Sheet: iOS form sheet with Cancel / Title / Action */
 
@@ -62,7 +63,7 @@ export interface FormField {
   hint?: string;
 }
 
-export function SheetForm({ trigger, triggerClass = "btn btn-primary", title, submitLabel, url, method = "POST", sections, extra, width }: {
+export function SheetForm({ trigger, triggerClass = "btn btn-primary", title, submitLabel, url, method = "POST", sections, extra, width, doneMessage }: {
   trigger: React.ReactNode;
   triggerClass?: string;
   title: string;
@@ -70,6 +71,8 @@ export function SheetForm({ trigger, triggerClass = "btn btn-primary", title, su
   url: string;
   method?: string;
   sections: { title?: string; footer?: string; fields: FormField[] }[];
+  /** Toast shown after a successful save. */
+  doneMessage?: string;
   /** Fixed values sent along with the form fields. */
   extra?: Record<string, string>;
   width?: number;
@@ -88,6 +91,7 @@ export function SheetForm({ trigger, triggerClass = "btn btn-primary", title, su
     try {
       await api(url, method, { ...body, ...(extra ?? {}) });
       setOpen(false);
+      toast(doneMessage ?? "Saved");
       router.refresh();
     } catch (err) {
       setError((err as Error).message);
@@ -104,7 +108,7 @@ export function SheetForm({ trigger, triggerClass = "btn btn-primary", title, su
         onClose={() => setOpen(false)}
         title={title}
         width={width}
-        action={<button form={formId} className="btn btn-plain font-semibold" disabled={busy}>{busy ? "Saving…" : submitLabel}</button>}
+        action={<button form={formId} className="btn btn-plain font-semibold" disabled={busy}>{busy ? <Spinner size={14} /> : null}{submitLabel}</button>}
       >
         <form id={formId} onSubmit={submit} className="space-y-6">
           {sections.map((s, i) => (
@@ -179,7 +183,7 @@ export function Alert({ open, title, message, confirmLabel, destructive, busy, o
         <div className="grid grid-cols-2 border-t-[0.5px] border-[color:var(--separator-strong)]">
           <button className="h-11 text-[16px] font-normal hover:bg-[color:var(--fill-2)]" style={{ color: "var(--tint-text)" }} onClick={onCancel} data-autofocus>Cancel</button>
           <button className="h-11 border-l-[0.5px] border-[color:var(--separator-strong)] text-[16px] font-semibold hover:bg-[color:var(--fill-2)]" style={{ color: destructive ? "var(--red)" : "var(--tint-text)" }} onClick={onConfirm} disabled={busy}>
-            {busy ? "…" : confirmLabel}
+            {busy ? <span className="inline-flex justify-center"><Spinner size={16} /></span> : confirmLabel}
           </button>
         </div>
       </div>
@@ -212,6 +216,7 @@ export function ConfirmButton({ url, method = "POST", body, label, title, messag
           try {
             await api(url, method, body);
             setOpen(false);
+            toast(confirmLabel === "Remove" ? "Removed" : "Done");
             router.refresh();
           } catch (e) {
             setError((e as Error).message);
@@ -246,6 +251,7 @@ export function ApiSwitch({ url, field, value, label }: { url: string; field: st
         setBusy(true);
         try {
           await api(url, "PATCH", { [field]: next });
+          toast(next ? "Turned on" : "Turned off");
           router.refresh();
         } catch (e) {
           setV(!next);
@@ -273,22 +279,36 @@ export function Stepper({ value, onChange, min = 1, max = 365, label }: { value:
   );
 }
 
-/* ------------------------------------------------------------------ Error banner for background actions */
+/* ------------------------------------------------------------------ Toasts: confirmations and background errors */
 
 export function ErrorToast() {
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useState<{ text: string; tone: "ok" | "error"; id: number } | null>(null);
   useEffect(() => {
-    const h = (e: Event) => {
-      setMsg((e as CustomEvent<string>).detail);
-      window.setTimeout(() => setMsg(""), 5000);
+    let timer = 0;
+    const show = (tone: "ok" | "error") => (e: Event) => {
+      window.clearTimeout(timer);
+      setMsg({ text: (e as CustomEvent<string>).detail, tone, id: Date.now() });
+      timer = window.setTimeout(() => setMsg(null), tone === "error" ? 5000 : 2400);
     };
-    window.addEventListener("gp-error", h);
-    return () => window.removeEventListener("gp-error", h);
+    const ok = show("ok");
+    const err = show("error");
+    window.addEventListener("gp-toast", ok);
+    window.addEventListener("gp-error", err);
+    return () => {
+      window.removeEventListener("gp-toast", ok);
+      window.removeEventListener("gp-error", err);
+      window.clearTimeout(timer);
+    };
   }, []);
   if (!msg) return null;
   return (
-    <div role="alert" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full px-5 py-2.5 text-[14px] font-medium text-white shadow-[var(--shadow-float)]" style={{ background: "rgb(40 40 42 / 0.92)", backdropFilter: "blur(20px)" }}>
-      {msg}
+    <div key={msg.id} role={msg.tone === "error" ? "alert" : "status"} className="toast">
+      {msg.tone === "ok" ? (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#30d158" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+      ) : (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff6961" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 7v6M12 16.8v.1" /><circle cx="12" cy="12" r="9" /></svg>
+      )}
+      {msg.text}
     </div>
   );
 }

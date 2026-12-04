@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
+import { Spinner } from "@/components/ui";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { api } from "@/components/client";
@@ -151,8 +152,15 @@ function NavLink({ item, active }: { item: Item; active: boolean }) {
       <Link href={item.href} className="side-link" aria-current={active ? "page" : undefined}>
         {item.icon}
         <span className="truncate">{item.label}</span>
-        {item.badge ? <span className="side-badge">{item.badge}</span> : null}
+        <NavTrail badge={item.badge} />
       </Link>
     </li>
   );
+}
+
+/** The count on the right, or a spinner while that page is loading. */
+function NavTrail({ badge }: { badge?: number }) {
+  const { pending } = useLinkStatus();
+  if (pending) return <span className="side-badge"><Spinner size={13} /></span>;
+  return badge ? <span className="side-badge">{badge}</span> : null;
 }

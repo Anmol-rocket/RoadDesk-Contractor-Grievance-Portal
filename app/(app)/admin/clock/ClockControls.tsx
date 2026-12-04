@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/components/client";
+import { Spinner } from "@/components/ui";
 import { IconArrowUp, IconCheckCircle, IconClock, IconUndo, IconWarning } from "@/components/icons";
 
 interface Sweep { escalated: number; breached: number; closed: number }
@@ -88,7 +89,7 @@ export default function ClockControls({ initialOffset }: { initialOffset: number
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {jumps.map(([min, label]) => (
               <button key={label} className="btn btn-gray h-[44px] rounded-[12px]" disabled={!!busy} onClick={() => go({ addMinutes: min }, `Forward ${label}`)}>
-                {busy === `Forward ${label}` ? "…" : `+${label}`}
+                {busy === `Forward ${label}` ? <Spinner size={14} /> : null}{`+${label}`}
               </button>
             ))}
           </div>
@@ -101,16 +102,17 @@ export default function ClockControls({ initialOffset }: { initialOffset: number
           <div className="row">
             <label htmlFor="clock-input" className="row-label">Date and time (IST)</label>
             <input id="clock-input" type="datetime-local" className="field h-[32px] w-auto" value={input} onChange={(e) => setInput(e.target.value)} />
-            <button className="btn btn-primary btn-sm" disabled={!!busy || !input} onClick={() => go({ set: fromIstInput(input) }, "Set time")}>Set</button>
+            <button className="btn btn-primary btn-sm" disabled={!!busy || !input} onClick={() => go({ set: fromIstInput(input) }, "Set time")}>{busy === "Set time" ? <Spinner size={14} /> : null}Set</button>
           </div>
           <button className="row w-full text-left" disabled={!!busy || !shifted} onClick={() => go({ reset: true }, "Back to real time")} style={{ opacity: shifted ? 1 : 0.4 }}>
             <IconUndo size={18} className="c2" />
             <span className="row-label link">Back to real time</span>
+            {busy === "Back to real time" ? <Spinner size={14} /> : null}
           </button>
           <button className="row w-full text-left" disabled={!!busy} onClick={sweepNow}>
             <IconCheckCircle size={18} className="c2" />
             <span className="row-label link">Check deadlines now</span>
-            <span className="t-foot c2">Same as the scheduled job</span>
+            {busy === "sweep" ? <Spinner size={14} /> : <span className="t-foot c2">Same as the scheduled job</span>}
           </button>
         </div>
       </section>

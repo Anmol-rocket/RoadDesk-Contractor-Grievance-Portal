@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "@/components/client";
+import { api, toast } from "@/components/client";
+import { Spinner } from "@/components/ui";
 import { IconCheck } from "@/components/icons";
 
 type Row = { category: string; level1: string; level2: string; level3: string };
@@ -30,6 +31,7 @@ export default function RoutingTable({ packageId, title, company, officers, rows
     try {
       await api("/api/admin/routing", "PUT", { packageId, category: r.category, level1: r.level1, level2: r.level2, level3: r.level3 });
       setSaved(r.category);
+      toast(`Routing saved for ${r.category}`);
       setTimeout(() => setSaved(null), 2000);
       router.refresh();
     } catch (e) {
@@ -67,7 +69,7 @@ export default function RoutingTable({ packageId, title, company, officers, rows
             ))}
             <span className="flex justify-end">
               {dirty(i) ? (
-                <button className="btn btn-primary btn-sm" disabled={busy === r.category || LEVELS.some((l) => !r[l])} onClick={() => save(i)}>{busy === r.category ? "Saving" : "Save"}</button>
+                <button className="btn btn-primary btn-sm" disabled={busy === r.category || LEVELS.some((l) => !r[l])} onClick={() => save(i)}>{busy === r.category ? <Spinner size={13} /> : null}Save</button>
               ) : saved === r.category ? (
                 <span className="inline-flex items-center gap-1 t-sub" style={{ color: "var(--green-text)" }}><IconCheck size={14} />Saved</span>
               ) : null}

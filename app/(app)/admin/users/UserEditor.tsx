@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { api } from "@/components/client";
+import { api, toast } from "@/components/client";
+import { Spinner } from "@/components/ui";
 import { Sheet } from "@/components/controls";
 
 export default function UserEditor({ id, initial, officers, role }: {
@@ -23,6 +24,7 @@ export default function UserEditor({ id, initial, officers, role }: {
     try {
       await api(`/api/admin/users/${id}`, "PATCH", { ...v, alternateId: v.alternateId || null });
       setOpen(false);
+      toast("Changes saved");
       router.refresh();
     } catch (e) {
       setErr((e as Error).message);
@@ -41,7 +43,7 @@ export default function UserEditor({ id, initial, officers, role }: {
   return (
     <>
       <button className="btn btn-plain btn-sm" onClick={() => { setV({ ...initial, password: "" }); setErr(""); setOpen(true); }}>Edit</button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Edit user" action={<button className="btn btn-plain font-semibold" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save"}</button>}>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Edit user" action={<button className="btn btn-plain font-semibold" onClick={save} disabled={busy}>{busy ? <Spinner size={14} /> : null}Save</button>}>
         <div className="group">
           {input("name", "Name")}
           {role === "contractor" ? input("company", "Company") : input("designation", "Designation")}
