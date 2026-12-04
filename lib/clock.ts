@@ -23,7 +23,18 @@ export async function getClockOffset(): Promise<number> {
   return offsetMs;
 }
 
+/**
+ * Fixed time used while writing the sample history (lib/sample.ts), so its grievances,
+ * messages and audit rows carry the past dates they describe. Process-local, and only set
+ * for the few seconds the sample loader runs.
+ */
+let pinned: Date | null = null;
+export function pinClock(at: Date | null) {
+  pinned = at;
+}
+
 export async function now(): Promise<Date> {
+  if (pinned) return new Date(pinned);
   return new Date(Date.now() + (await getClockOffset()));
 }
 

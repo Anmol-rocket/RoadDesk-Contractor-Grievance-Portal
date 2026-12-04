@@ -1,6 +1,7 @@
 /**
- * Usage:  npm run seed            (only seeds an empty database)
- *         npm run seed -- --reset (wipes every collection first)
+ * Usage:  npm run seed                   demo data and sample grievances (empty database only)
+ *         npm run seed -- --reset        wipe every collection first
+ *         npm run seed -- --empty        demo users, packages and routing, but no grievances
  * Reads MONGODB_URI / MONGODB_DB from .env.local or .env.
  */
 import { readFileSync, existsSync } from "node:fs";
@@ -16,7 +17,7 @@ for (const f of [".env.local", ".env"]) {
 async function main() {
   const { seedDemo } = await import("../lib/seed");
   const { closeDb } = await import("../lib/db");
-  const res = await seedDemo({ reset: process.argv.includes("--reset") });
+  const res = await seedDemo({ reset: process.argv.includes("--reset"), sample: !process.argv.includes("--empty") });
   console.log(res);
   await closeDb();
 }

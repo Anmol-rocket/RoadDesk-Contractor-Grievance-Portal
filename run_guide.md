@@ -122,7 +122,10 @@ npm run dev
 ```
 
 Open http://localhost:3000. Because the database is empty you will see **First-time setup**. Click
-**Load demo data**, then sign in. (You can also run `npm run seed` instead.)
+**Load demo data**, then sign in. (You can also run `npm run seed` instead.) This loads the users,
+packages and routing, plus **nine sample grievances with seven weeks of history**: escalated, paused,
+disputed, resolved, closed and one breached, so the dashboard and lists have something in them.
+To load only the configuration with no grievances, run `npm run seed -- --empty`.
 
 Demo logins, all with password **`demo1234`**:
 
@@ -151,6 +154,17 @@ To start the database again from scratch at any time:
 ```powershell
 npm run seed -- --reset
 ```
+
+**Optional: run the panel scenario end to end.** This builds the app, starts it, and runs the
+evaluation script over HTTP: Friday 17:00 before a Monday holiday, a 2-day pause, a server restart,
+two servers racing the escalation job, and a contractor trying to read another company's data.
+
+```powershell
+$env:E2E_MONGODB_URI="mongodb://localhost:27017"   # or leave unset to use a temporary in-memory MongoDB
+npm run test:e2e
+```
+
+It uses its own database `gp_e2e` and drops it first, so it never touches `grievance_portal`.
 
 ## Step 6: Push to GitHub
 

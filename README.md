@@ -123,7 +123,8 @@ flowchart LR
 ## Tests
 
 ```bash
-npm test
+npm test             # unit and database suites
+npm run test:e2e     # build, then the panel scenario against real servers
 ```
 
 | Suite | Tests | What it proves |
@@ -131,8 +132,11 @@ npm test
 | `tests/workcal.test.ts` | 26 | Sundays, 2nd/4th Saturdays, holidays, the 18:00 rule, IST vs UTC, pauses, working-hours mode |
 | `tests/sla.test.ts` | 18 | Deadlines per level, escalation timing, breach, no escalation while paused, variants A and C, duplicate matching |
 | `tests/escalation.db.test.ts` | 8 | Against MongoDB: L1→L2→L3→breached on the test clock, **eight parallel sweeps escalate once**, pause and resume, routing isolation, leave alternates, internal-note privacy, auto-close |
+| `tests/panel.db.test.ts` | 4 | The panel's script: Friday 17:00 before a Monday holiday, a 2-day pause moving the deadline by exactly 2, one escalation per level across a restart, a contractor blocked from another company's grievance and internal notes |
+| `tests/sample.db.test.ts` | 7 | The sample history loads cleanly on every day of the week |
+| `tests/e2e/panel.e2e.test.ts` | 4 | The same panel script over HTTP only, against real `next start` servers: really restarted, then **two servers** racing the cron endpoint |
 
-The latest results, and how the database suite runs, are in [docs/TESTING.md](docs/TESTING.md). [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs type-checking, all three suites against a real MongoDB 7, and a production build on every push.
+The latest results, and how the database suite runs, are in [docs/TESTING.md](docs/TESTING.md). [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs type-checking, every suite against a real MongoDB 7, a production build and the end-to-end scenario on every push.
 
 ## Project structure
 

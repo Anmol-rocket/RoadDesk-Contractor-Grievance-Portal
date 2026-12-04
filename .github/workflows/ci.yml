@@ -1,4 +1,5 @@
-# Type-checks, runs all test suites against a real MongoDB 7, and builds the app.
+# Type-checks, runs all test suites against a real MongoDB 7, builds the app, then runs the
+# panel scenario end to end against two copies of the built server.
 name: ci
 on:
   push:
@@ -25,3 +26,7 @@ jobs:
         env:
           MONGODB_TEST_URI: mongodb://localhost:27017
       - run: npm run build
+      - name: End-to-end panel scenario (two servers, restart, HTTP only)
+        run: npx vitest run -c vitest.e2e.config.mts
+        env:
+          E2E_MONGODB_URI: mongodb://localhost:27017

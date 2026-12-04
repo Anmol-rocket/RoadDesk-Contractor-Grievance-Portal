@@ -5,8 +5,11 @@ import { CATEGORIES, DEFAULT_CONFIG, type UserDoc } from "./types";
 
 export const DEMO_PASSWORD = "demo1234";
 
-/** Loads demo users, packages, routing and holidays. Only runs on an empty database unless reset=true. */
-export async function seedDemo({ reset = false } = {}) {
+/**
+ * Loads demo users, packages, routing and holidays, and with `sample` a realistic history of
+ * grievances. Only runs on an empty database unless reset=true.
+ */
+export async function seedDemo({ reset = false, sample = false } = {}) {
   const c = await cols();
   if (reset) {
     for (const name of ["users", "packages", "routing", "holidays", "leaves", "grievances", "messages", "attachments", "outbox", "audit", "settings", "counters"]) {
@@ -60,5 +63,6 @@ export async function seedDemo({ reset = false } = {}) {
   await c.holidays.insertMany(holidays.map(([date, name]) => ({ _id: new ObjectId(), date, name })));
 
   await c.settings.updateOne({ _id: "config" }, { $set: { ...DEFAULT_CONFIG } }, { upsert: true });
-  return { seeded: true, users: 11, password: DEMO_PASSWORD };
+  const history = sample ? await (await import("./sample")).loadSampleHistory() : null;
+  return { seeded: true, users: 11, password: DEMO_PASSWORD, sample: history };
 }

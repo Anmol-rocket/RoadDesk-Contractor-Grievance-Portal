@@ -2,6 +2,8 @@
 
 - [Running the tests](#running-the-tests)
 - [What is covered](#what-is-covered)
+- [The panel scenario](#the-panel-scenario)
+- [Sample data](#sample-data)
 - [Latest results](#latest-results)
 - [Browser walkthrough](#browser-walkthrough)
 - [Continuous integration](#continuous-integration)
@@ -15,13 +17,14 @@
 npm test             # all suites, once
 npm run test:watch   # re-run on save
 npm run typecheck    # TypeScript, no emit
+npm run test:e2e     # builds the app, then runs the panel scenario against real servers over HTTP
 ```
 
 The **unit suites** need nothing but Node.
 
-The **database suite** (`tests/escalation.db.test.ts`) needs a MongoDB, and finds one in this order:
+The **database suites** (`tests/escalation.db.test.ts`, `tests/panel.db.test.ts`, `tests/sample.db.test.ts`) need a MongoDB, and find one in this order:
 
-1. `MONGODB_TEST_URI`, if set. It runs against database `gp_test` there and **wipes it before each test**, so never point it at real data.
+1. `MONGODB_TEST_URI`, if set. They use the databases `gp_test`, `gp_panel` and `gp_sample` there and **wipe them**, so never point it at real data.
 2. Otherwise it starts a temporary single-node replica set with `mongodb-memory-server`, which downloads a `mongod` binary (about 100 MB) the first time.
 3. If neither is possible, for example offline, the suite is **skipped** with a warning rather than failing the run.
 
@@ -30,6 +33,8 @@ The **database suite** (`tests/escalation.db.test.ts`) needs a MongoDB, and find
 $env:MONGODB_TEST_URI="mongodb://localhost:27017"
 npm test
 ```
+
+The **end-to-end suite** (`tests/e2e/panel.e2e.test.ts`) needs a built app (`npm run test:e2e` builds it first). It uses `E2E_MONGODB_URI` or `MONGODB_TEST_URI` (database `gp_e2e`, dropped first), otherwise an in-memory MongoDB. Set `E2E_INSTANCES=1` to run one server instead of two.
 
 ## What is covered
 
@@ -54,10 +59,31 @@ The rules are pure functions, so most behaviour is tested without a database. Th
 | Variant B | `hours mode › …` (6) |
 | Variant C | `reopen › Variant C …` (2), `without Variant C repeated disputes are allowed` |
 | Variant D | DB `Variant D: grievance arriving while the officer is on leave goes to the alternate` |
+| The panel's scenario, step by step | `panel scenario › …` (4) in the service layer, and again over HTTP against real servers in `panel scenario over HTTP › …` (4) |
+| Sample data loads on any day of the week | `sample data › loads every step when run on …` (7) |
+
+## The panel scenario
+
+The evaluation panel's script is automated twice. `tests/panel.db.test.ts` runs it through the service layer, which is fast and shows each rule. `tests/e2e/panel.e2e.test.ts` runs it the way the panel would: it starts the built app with `next start`, signs in with real cookies, and uses only the HTTP API.
+
+| Step | What the test does | What it checks |
+|---|---|---|
+| 1 | Adds Monday 14 December 2026 as a holiday. Sets the test clock to **Friday 11 December, 17:00 IST**. `abc` raises a payment grievance on PKG-01. | Saturday 12 (2nd Saturday), Sunday 13 and Monday 14 are skipped. Acknowledge by **end of Wed 16 Dec**, resolve by **end of Tue 22 Dec**. |
+| 2 | Tue 15 Dec: `pe1` acknowledges, starts review, adds an internal note with a file, then asks for information. Thu 17 Dec: `abc` replies. | The pause is **2 working days** (Wed 16 and Thu 17). Original deadline 22 Dec is kept; the new one is **end of Thu 24 Dec**, exactly 2 working days later. The met acknowledgement deadline does not move. |
+| 3 | Jumps to Mon 28 Dec without sweeping, then fires six `/api/cron/escalate` calls at once. Stops the server and starts **two fresh copies** on the same database. Jumps to Tue 5 Jan 2027 and fires five cron calls at **each** server at once. Then fires one more round. | Level 2 after the first jump, Level 3 after the second. Assignments read L1 escalated, L2 escalated, L3 open. History has **exactly one** `escalated_to_level_2` and one `escalated_to_level_3` row. The extra round changes nothing. |
+| 4 | Signed in as `xyz` (XYZ Constructions), requests ABC's grievance, its acknowledgement letter, the internal note's file, and posts a comment. Then, as `abc`, reads the grievance and the file. Tries admin and cron endpoints as a contractor. | Every `xyz` request gets **404**, and the grievance is not in `xyz`'s list. `abc` gets the grievance but the raw JSON contains neither the note's text nor the file name, and the file itself is **404**. `/api/admin/users` is **403**, `/api/cron/escalate` is **401**. |
+
+The clock is moved with `"sweep": false` so that the escalations are done by the scheduled job racing itself on several servers, not by the clock screen. A 404 rather than 403 is deliberate: a contractor cannot even learn that another company's grievance exists.
+
+## Sample data
+
+**Load demo data** on the setup screen, and `npm run seed`, add nine grievances with seven weeks of history on top of the users, packages and routing: escalations, a pause and reply, internal notes, a resolution that was disputed, a linked duplicate, a rated closure, an auto-closed one and one breach. Everything is built by the real service functions with the clock pinned in the past, so the audit trail, outbox and deadlines are what the app would have produced. `npm run seed -- --empty` loads only the configuration.
+
+`tests/sample.db.test.ts` loads the history on each day from Monday to Sunday and checks that no step was skipped.
 
 ## Latest results
 
-Recorded on 4 December 2026 with Node 22.23 and Vitest 5.1.2.
+Recorded on 5 December 2026 with Node 22.23 and Vitest 5.1.2.
 
 ### Unit suites
 
@@ -125,7 +151,39 @@ Recorded on 4 December 2026 with Node 22.23 and Vitest 5.1.2.
  Tests  8 passed (8)
 ```
 
-> **How this run was made.** The development environment where these results were recorded could not download a `mongod` binary. So the database suite ran against an in-memory, MongoDB-compatible query engine with the same driver API, including unique and partial indexes and conditional updates. The [CI workflow](#continuous-integration) runs the identical suite against a real **MongoDB 7** service container on every push. `npm test` on a machine with internet access uses a real `mongod` through `mongodb-memory-server`.
+> **How this run was made.** The development environment where these results were recorded could not download a `mongod` binary. So the database suites, and the database behind the end-to-end servers, ran against an in-memory, MongoDB-compatible query engine with the same driver API, including unique and partial indexes and conditional updates. The [CI workflow](#continuous-integration) runs the identical suites against a real **MongoDB 7** service container on every push. `npm test` on a machine with internet access uses a real `mongod` through `mongodb-memory-server`.
+
+### Panel scenario, service layer
+
+```
+✓ tests/panel.db.test.ts > panel scenario > 1. a grievance raised Friday 17:00 before a Monday holiday gets the right deadlines
+✓ tests/panel.db.test.ts > panel scenario > 2. two working days on Awaiting contractor move the deadline by exactly 2
+✓ tests/panel.db.test.ts > panel scenario > 3. exactly one escalation per level, across a restart and with sweeps racing
+✓ tests/panel.db.test.ts > panel scenario > 4. a contractor cannot reach another company's grievance or any internal note
+
+ Tests  4 passed (4)
+```
+
+### Panel scenario, end to end over HTTP
+
+```
+✓ tests/e2e/panel.e2e.test.ts > panel scenario over HTTP > 1. Friday 17:00 before a Monday holiday: deadlines skip the weekend and the holiday
+✓ tests/e2e/panel.e2e.test.ts > panel scenario over HTTP > 2. two working days on Awaiting contractor move the deadline by exactly 2
+✓ tests/e2e/panel.e2e.test.ts > panel scenario over HTTP > 3. past the deadline, restart, 1 server, past again: one escalation per level
+✓ tests/e2e/panel.e2e.test.ts > panel scenario over HTTP > 4. through the API, a contractor cannot reach another company's grievance or an internal note
+
+ Tests  4 passed (4)
+```
+
+This run used one server after the restart (`E2E_INSTANCES=1`), because the development environment's stand-in database cannot be shared between processes. CI runs it with the default two servers against MongoDB 7.
+
+### Sample data
+
+```
+✓ tests/sample.db.test.ts > sample data > loads every step when run on 2027-02-01 … 2027-02-07 (7 tests)
+
+ Tests  7 passed (7)
+```
 
 ### Production build
 
@@ -149,7 +207,7 @@ No browser console errors were recorded in any step. The screens were also check
 
 ## Continuous integration
 
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every push and pull request: install, type-check, all three suites against a **MongoDB 7** service container, then a production build.
+[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs on every push and pull request: install, type-check, every suite against a **MongoDB 7** service container, a production build, then the end-to-end panel scenario against two copies of the built server.
 
 ```yaml
 services:
@@ -162,6 +220,8 @@ steps:
   - run: npm test
     env: { MONGODB_TEST_URI: "mongodb://localhost:27017" }
   - run: npm run build
+  - run: npx vitest run -c vitest.e2e.config.mts
+    env: { E2E_MONGODB_URI: "mongodb://localhost:27017" }
 ```
 
 ## Manual checks for the panel

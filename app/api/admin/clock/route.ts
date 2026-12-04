@@ -12,13 +12,13 @@ export const GET = route(async () => {
 });
 
 /**
- * Body: { set: ISO string } | { addMinutes: number } | { reset: true }.
+ * Body: { set: ISO string } | { addMinutes: number } | { reset: true }, plus optional sweep: false.
  * Runs the escalation sweep straight away so the panel sees the effect.
  */
 export const POST = route(async (req) => {
   const admin = await requireUser("admin");
   if (!testClockEnabled()) throw new HttpError(403, "The test clock is disabled on this deployment (set ENABLE_TEST_CLOCK=true)");
-  const b = await readJson<{ set?: string; addMinutes?: number; reset?: boolean }>(req);
+  const b = await readJson<{ set?: string; addMinutes?: number; reset?: boolean; sweep?: boolean }>(req);
   const before = await now();
   let target: Date | null;
   if (b.reset) target = null;
@@ -31,6 +31,8 @@ export const POST = route(async (req) => {
   await setClock(target);
   const after = await now();
   await writeAudit({ actor: admin, at: after, entity: "clock", entityId: "clock", action: "test_clock_changed", before: { now: before }, after: { now: after } });
-  const sweep = await runSweep(after);
+  // `sweep: false` moves the clock without checking deadlines, so a test can let the
+  // scheduled job (or several servers at once) do the escalating.
+  const sweep = b.sweep === false ? null : await runSweep(after);
   return { now: after.toISOString(), sweep };
 });

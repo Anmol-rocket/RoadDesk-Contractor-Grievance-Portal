@@ -24,6 +24,7 @@ export default async function SetupPage() {
             ["2 packages", "PKG-01 for ABC Infra and PKG-02 for XYZ Constructions"],
             ["Routing", "An officer for every level, package and category"],
             ["Holidays", "Republic Day, Independence Day, Gandhi Jayanti and Christmas for 2026–27"],
+            ["History", "Nine grievances from the last seven weeks: escalated, paused, disputed, resolved, closed and one breached"],
           ].map(([a, b]) => (
             <div key={a} className="row items-start">
               <span className="w-[92px] flex-none t-callout font-semibold">{a}</span>
