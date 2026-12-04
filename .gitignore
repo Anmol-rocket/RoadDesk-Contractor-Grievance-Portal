@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+.vercel
+coverage
+
+# Written by `next dev` for AI coding tools
+AGENTS.md

@@ -1,0 +1,312 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ tokens
+   Apple system palette. Semantic names (label, fill, separator…) follow the
+   Human Interface Guidelines so light and dark switch together. */
+:root {
+  color-scheme: light dark;
+
+  --canvas: #f5f5f7;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --sidebar: rgb(236 236 240 / 0.78);
+  --overlay: rgb(0 0 0 / 0.32);
+
+  --label: #1d1d1f;
+  --label-2: #6e6e73;
+  --label-3: #a1a1a6;
+  --label-4: #c7c7cc;
+
+  --fill: rgb(118 118 128 / 0.12);
+  --fill-2: rgb(118 118 128 / 0.08);
+  --fill-hover: rgb(118 118 128 / 0.18);
+  --separator: rgb(60 60 67 / 0.14);
+  --separator-strong: rgb(60 60 67 / 0.24);
+
+  --tint: #0071e3;
+  --tint-hover: #0077ed;
+  --tint-text: #0066cc;
+  --tint-soft: rgb(0 113 227 / 0.1);
+  --focus: rgb(0 113 227 / 0.45);
+
+  --green: #34c759;
+  --green-text: #248a3d;
+  --orange: #ff9500;
+  --orange-text: #c93400;
+  --red: #ff3b30;
+  --red-text: #d70015;
+  --yellow: #ffcc00;
+  --purple: #af52de;
+  --purple-text: #8944ab;
+  --teal: #30b0c7;
+  --teal-text: #0e7c8f;
+  --indigo: #5856d6;
+  --gray: #8e8e93;
+
+  /* Chart ramp for escalation level (ordinal, one hue). Validated light vs #fff. */
+  --lv1: #7fb8ff;
+  --lv2: #2f86ee;
+  --lv3: #0a4fa8;
+  --bar: #2f86ee;
+  --grid: rgb(60 60 67 / 0.12);
+
+  --note: #fff8e1;
+  --note-edge: rgb(255 204 0 / 0.55);
+
+  --shadow-float: 0 0 0 0.5px rgb(0 0 0 / 0.08), 0 8px 28px rgb(0 0 0 / 0.14), 0 2px 6px rgb(0 0 0 / 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #000000;
+    --surface: #1c1c1e;
+    --surface-raised: #2c2c2e;
+    --sidebar: rgb(30 30 32 / 0.72);
+    --overlay: rgb(0 0 0 / 0.55);
+
+    --label: #f5f5f7;
+    --label-2: #98989d;
+    --label-3: #636366;
+    --label-4: #48484a;
+
+    --fill: rgb(118 118 128 / 0.24);
+    --fill-2: rgb(118 118 128 / 0.16);
+    --fill-hover: rgb(118 118 128 / 0.32);
+    --separator: rgb(84 84 88 / 0.55);
+    --separator-strong: rgb(84 84 88 / 0.8);
+
+    --tint: #0a84ff;
+    --tint-hover: #409cff;
+    --tint-text: #409cff;
+    --tint-soft: rgb(10 132 255 / 0.18);
+    --focus: rgb(10 132 255 / 0.55);
+
+    --green: #30d158;
+    --green-text: #30d158;
+    --orange: #ff9f0a;
+    --orange-text: #ffb340;
+    --red: #ff453a;
+    --red-text: #ff6961;
+    --yellow: #ffd60a;
+    --purple: #bf5af2;
+    --purple-text: #da8fff;
+    --teal: #40c8e0;
+    --teal-text: #5de0f5;
+    --indigo: #5e5ce6;
+    --gray: #8e8e93;
+
+    --lv1: #1f5fb8;
+    --lv2: #3d8ff5;
+    --lv3: #9cc8ff;
+    --bar: #3d8ff5;
+    --grid: rgb(84 84 88 / 0.5);
+
+    --note: #2b2611;
+    --note-edge: rgb(255 214 10 / 0.35);
+
+    --shadow-float: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 10px 32px rgb(0 0 0 / 0.6);
+  }
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-rounded: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Inter Variable", system-ui, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-label: var(--label);
+  --color-label-2: var(--label-2);
+  --color-label-3: var(--label-3);
+  --color-fill: var(--fill);
+  --color-separator: var(--separator);
+  --color-tint: var(--tint);
+  --color-tint-text: var(--tint-text);
+  --color-green: var(--green);
+  --color-green-text: var(--green-text);
+  --color-orange: var(--orange);
+  --color-orange-text: var(--orange-text);
+  --color-red: var(--red);
+  --color-red-text: var(--red-text);
+  --color-purple: var(--purple);
+  --color-teal: var(--teal);
+}
+
+/* ------------------------------------------------------------------ base */
+@layer base {
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  background: var(--canvas);
+  color: var(--label);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.47;
+  letter-spacing: -0.009em;
+  font-optical-sizing: auto;
+  font-feature-settings: "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+::selection { background: var(--tint-soft); }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--focus); border-radius: 8px; }
+}
+
+@layer components {
+.num { font-variant-numeric: tabular-nums; }
+.rounded-type { font-family: var(--font-rounded); }
+
+/* ------------------------------------------------------------------ type scale (after the HIG text styles) */
+.t-large { font-size: 32px; line-height: 1.15; font-weight: 700; letter-spacing: -0.024em; }
+.t-title2 { font-size: 22px; line-height: 1.25; font-weight: 650; letter-spacing: -0.017em; }
+.t-title3 { font-size: 19px; line-height: 1.3; font-weight: 600; letter-spacing: -0.014em; }
+.t-headline { font-size: 15px; line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; }
+.t-body { font-size: 15px; line-height: 1.47; }
+.t-callout { font-size: 14px; line-height: 1.43; letter-spacing: -0.006em; }
+.t-sub { font-size: 13px; line-height: 1.38; letter-spacing: -0.003em; }
+.t-foot { font-size: 12px; line-height: 1.33; letter-spacing: 0; }
+.t-cap { font-size: 11px; line-height: 1.27; letter-spacing: 0.006em; }
+.c2 { color: var(--label-2); }
+.c3 { color: var(--label-3); }
+.link { color: var(--tint-text); }
+.link:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* ------------------------------------------------------------------ grouped lists (iOS Settings) */
+.group { background: var(--surface); border-radius: 12px; overflow: hidden; }
+.group-header { padding: 0 16px 6px; font-size: 13px; font-weight: 600; color: var(--label); letter-spacing: -0.005em; }
+.group-header .c2 { font-weight: 400; }
+.group-footer { padding: 6px 16px 0; font-size: 12px; line-height: 1.4; color: var(--label-2); }
+.row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 16px; }
+.row + .row::before, .row-sep::before {
+  content: ""; position: absolute; top: 0; left: var(--inset, 16px); right: 0; height: 1px;
+  background: var(--separator); transform: scaleY(0.5); transform-origin: top;
+}
+a.row:hover, button.row:hover, .row-hover:hover { background: var(--fill-2); }
+a.row:active, button.row:active { background: var(--fill); }
+.row-label { flex: 1; min-width: 0; }
+.row-value { color: var(--label-2); text-align: right; }
+.chev { color: var(--label-4); flex: none; }
+
+/* ------------------------------------------------------------------ buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 34px; padding: 0 16px; border-radius: 980px;
+  font-size: 14px; font-weight: 500; letter-spacing: -0.006em; white-space: nowrap;
+  transition: background-color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+  cursor: pointer; user-select: none;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.btn-primary { background: var(--tint); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--tint-hover); }
+.btn-gray { background: var(--fill); color: var(--label); }
+.btn-gray:hover:not(:disabled) { background: var(--fill-hover); }
+.btn-tinted { background: var(--tint-soft); color: var(--tint-text); }
+.btn-tinted:hover:not(:disabled) { background: color-mix(in srgb, var(--tint) 22%, transparent); }
+.btn-destructive { background: color-mix(in srgb, var(--red) 12%, transparent); color: var(--red-text); }
+.btn-destructive:hover:not(:disabled) { background: color-mix(in srgb, var(--red) 20%, transparent); }
+.btn-destructive-filled { background: var(--red); color: #fff; }
+.btn-plain { background: transparent; color: var(--tint-text); padding: 0 8px; }
+.btn-plain:hover:not(:disabled) { background: var(--fill-2); }
+.btn-sm { height: 28px; padding: 0 12px; font-size: 13px; }
+.btn-lg { height: 44px; padding: 0 22px; font-size: 16px; }
+.btn-icon { width: 32px; height: 32px; padding: 0; border-radius: 50%; color: var(--label-2); }
+.btn-icon:hover { background: var(--fill); color: var(--label); }
+
+/* ------------------------------------------------------------------ fields */
+.field {
+  width: 100%; height: 36px; padding: 0 12px; border-radius: 9px;
+  background: var(--fill-2); color: var(--label); border: 0; outline: none;
+  font: inherit; font-size: 15px; letter-spacing: -0.009em;
+  box-shadow: inset 0 0 0 0.5px var(--separator);
+  transition: box-shadow 0.15s ease, background-color 0.15s ease;
+}
+.field::placeholder { color: var(--label-3); }
+.field:focus { background: var(--surface); box-shadow: inset 0 0 0 1px var(--tint), 0 0 0 3.5px var(--focus); }
+textarea.field { height: auto; min-height: 96px; padding: 10px 12px; line-height: 1.47; resize: vertical; }
+select.field {
+  appearance: none; padding-right: 30px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14' fill='none' stroke='%238e8e93' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center;
+}
+.field-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500; color: var(--label); }
+.field-hint { margin-top: 6px; font-size: 12px; color: var(--label-2); }
+/* Fields that sit flush inside a grouped list (Apple ID style) */
+.field-flush { width: 100%; height: 44px; padding: 0 16px; background: transparent; border: 0; outline: none; font: inherit; font-size: 16px; color: var(--label); }
+.field-flush::placeholder { color: var(--label-3); }
+.field-flush:focus-visible { box-shadow: none; }
+.group-focus:focus-within { box-shadow: 0 0 0 1px var(--tint), 0 0 0 4px var(--focus); }
+
+/* ------------------------------------------------------------------ segmented control */
+.seg { display: inline-flex; padding: 2px; gap: 2px; border-radius: 9px; background: var(--fill); }
+.seg > * {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 14px;
+  border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--label); white-space: nowrap;
+  transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+.seg > *:hover { background: var(--fill-2); }
+.seg > [aria-current="page"], .seg > [aria-pressed="true"] {
+  background: var(--surface-raised); box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.06), 0 2px 6px rgb(0 0 0 / 0.1);
+}
+.seg .count { color: var(--label-2); font-weight: 400; }
+@media (max-width: 640px) { .seg > * { padding: 0 10px; } }
+
+/* ------------------------------------------------------------------ switch */
+.switch { position: relative; width: 42px; height: 26px; flex: none; border-radius: 999px; background: var(--fill-hover); transition: background-color 0.2s ease; cursor: pointer; }
+.switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 4px rgb(0 0 0 / 0.2), 0 0 0 0.5px rgb(0 0 0 / 0.04);
+  transition: transform 0.22s cubic-bezier(0.3, 0.7, 0.4, 1.2);
+}
+.switch[aria-checked="true"] { background: var(--green); }
+.switch[aria-checked="true"]::after { transform: translateX(16px); }
+.switch:disabled { opacity: 0.5; cursor: default; }
+
+/* ------------------------------------------------------------------ status dot */
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+/* ------------------------------------------------------------------ sheet / alert */
+.backdrop { position: fixed; inset: 0; z-index: 50; background: var(--overlay); display: flex; align-items: center; justify-content: center; padding: 16px; animation: fade 0.2s ease; }
+.sheet { width: 100%; max-height: calc(100vh - 32px); overflow: auto; background: var(--canvas); border-radius: 14px; box-shadow: var(--shadow-float); animation: rise 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.alert { width: 280px; background: var(--surface-raised); border-radius: 14px; box-shadow: var(--shadow-float); text-align: center; overflow: hidden; animation: pop 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+@media (prefers-color-scheme: light) { .alert { background: rgb(242 242 247 / 0.96); backdrop-filter: blur(30px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
+@keyframes pop { from { opacity: 0; transform: scale(1.12); } }
+
+/* ------------------------------------------------------------------ deadline ring: drawn once on load */
+.ring-arc { transition: stroke-dashoffset 0.9s cubic-bezier(0.3, 0.8, 0.3, 1); }
+@keyframes ring-in { from { stroke-dashoffset: var(--ring-len); } }
+.ring-arc-animate { animation: ring-in 1.1s cubic-bezier(0.3, 0.8, 0.3, 1) both; }
+
+/* ------------------------------------------------------------------ activity indicator (the classic spoked spinner) */
+.spinner { position: relative; width: 22px; height: 22px; }
+.spinner i { position: absolute; left: 50%; top: 0; width: 2.2px; height: 30%; margin-left: -1.1px; border-radius: 2px; background: var(--label-2); transform-origin: 50% 166%; animation: spoke 0.8s linear infinite; }
+@keyframes spoke { from { opacity: 1; } to { opacity: 0.18; } }
+
+/* ------------------------------------------------------------------ sidebar */
+.sidebar { background: var(--sidebar); backdrop-filter: saturate(180%) blur(24px); -webkit-backdrop-filter: saturate(180%) blur(24px); }
+.side-link { display: flex; align-items: center; gap: 10px; height: 32px; padding: 0 10px; border-radius: 8px; font-size: 14px; color: var(--label); letter-spacing: -0.008em; }
+.side-link:hover { background: rgb(0 0 0 / 0.04); }
+.side-link[aria-current="page"] { background: rgb(0 0 0 / 0.07); font-weight: 600; }
+@media (prefers-color-scheme: dark) {
+  .side-link:hover { background: rgb(255 255 255 / 0.06); }
+  .side-link[aria-current="page"] { background: rgb(255 255 255 / 0.1); }
+}
+.side-link svg { color: var(--tint); flex: none; }
+.side-badge { margin-left: auto; font-size: 13px; color: var(--label-2); font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------ data table (audit / admin) */
+.dtable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.dtable th { text-align: left; font-weight: 500; color: var(--label-2); padding: 10px 12px; border-bottom: 0.5px solid var(--separator-strong); white-space: nowrap; }
+.dtable td { padding: 10px 12px; vertical-align: top; border-bottom: 0.5px solid var(--separator); }
+.dtable tr:last-child td { border-bottom: 0; }
+
+} /* end components */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
